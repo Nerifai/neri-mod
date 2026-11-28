@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="menuLogo.png">
+	<!-- Created with Adobe Animate version 24.0.12.3 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="logo0000" x="0" y="461" width="653" height="120" frameX="-453" frameY="-4" frameWidth="1108" frameHeight="461"/>
+	<SubTexture name="logo0001" x="0" y="0" width="1108" height="461"/>
+</TextureAtlas>

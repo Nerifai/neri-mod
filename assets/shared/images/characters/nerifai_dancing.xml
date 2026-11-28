@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="nerifai_dancing.png">
+	<!-- Created with Adobe Animate version 24.0.12.3 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="dance0000" x="0" y="1246" width="618" height="1202" frameX="-18" frameY="-42" frameWidth="636" frameHeight="1246"/>
+	<SubTexture name="dance0001" x="3043" y="0" width="613" height="1232" frameX="-17" frameY="-14" frameWidth="636" frameHeight="1246"/>
+	<SubTexture name="dance0002" x="1825" y="0" width="610" height="1240" frameX="-16" frameY="-6" frameWidth="636" frameHeight="1246"/>
+	<SubTexture name="dance0003" x="0" y="0" width="609" height="1244" frameX="-16" frameY="-2" frameWidth="636" frameHeight="1246"/>
+	<SubTexture name="dance0004" x="609" y="0" width="608" height="1246" frameX="-16" frameY="0" frameWidth="636" frameHeight="1246"/>
+	<SubTexture name="dance0005" x="618" y="1246" width="615" height="1185" frameX="0" frameY="-58" frameWidth="636" frameHeight="1246"/>
+	<SubTexture name="dance0006" x="1825" y="1240" width="606" height="1226" frameX="-16" frameY="-19" frameWidth="636" frameHeight="1246"/>
+	<SubTexture name="dance0007" x="3043" y="1232" width="607" height="1238" frameX="-16" frameY="-8" frameWidth="636" frameHeight="1246"/>
+	<SubTexture name="dance0008" x="2435" y="0" width="608" height="1244" frameX="-16" frameY="-2" frameWidth="636" frameHeight="1246"/>
+	<SubTexture name="dance0009" x="1217" y="0" width="608" height="1246" frameX="-16" frameY="0" frameWidth="636" frameHeight="1246"/>
+</TextureAtlas>

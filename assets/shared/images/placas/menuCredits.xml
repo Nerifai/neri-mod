@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="menuCredits.png">
+	<!-- Created with Adobe Animate version 24.0.12.3 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="credits0000" x="363" y="140" width="330" height="119" frameX="-3" frameY="-3" frameWidth="333" frameHeight="122"/>
+	<SubTexture name="credits0001" x="693" y="140" width="327" height="120" frameX="0" frameY="0" frameWidth="333" frameHeight="122"/>
+	<SubTexture name="creditsPressed0000" x="363" y="0" width="358" height="140" frameX="0" frameY="-4" frameWidth="365" frameHeight="145"/>
+	<SubTexture name="creditsPressed0001" x="0" y="0" width="363" height="145" frameX="-2" frameY="0" frameWidth="365" frameHeight="145"/>
+</TextureAtlas>

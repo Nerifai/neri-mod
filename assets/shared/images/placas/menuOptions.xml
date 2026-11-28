@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="menuOptions.png">
+	<!-- Created with Adobe Animate version 24.0.12.3 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="options0000" x="363" y="138" width="331" height="118"/>
+	<SubTexture name="options0001" x="694" y="138" width="326" height="118" frameX="-3" frameY="0" frameWidth="331" frameHeight="118"/>
+	<SubTexture name="optionsPressed0000" x="363" y="0" width="358" height="138" frameX="-9" frameY="0" frameWidth="367" frameHeight="143"/>
+	<SubTexture name="optionsPressed0001" x="0" y="0" width="363" height="143" frameX="0" frameY="0" frameWidth="367" frameHeight="143"/>
+</TextureAtlas>

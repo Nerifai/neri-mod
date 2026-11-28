@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="menuPlay.png">
+	<!-- Created with Adobe Animate version 24.0.12.3 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="play0000" x="363" y="138" width="330" height="118" frameX="-3" frameY="-1" frameWidth="333" frameHeight="119"/>
+	<SubTexture name="play0001" x="693" y="138" width="327" height="119" frameX="0" frameY="0" frameWidth="333" frameHeight="119"/>
+	<SubTexture name="playPressed0000" x="363" y="0" width="358" height="138" frameX="0" frameY="-4" frameWidth="367" frameHeight="143"/>
+	<SubTexture name="playPressed0001" x="0" y="0" width="363" height="143" frameX="-4" frameY="0" frameWidth="367" frameHeight="143"/>
+</TextureAtlas>
