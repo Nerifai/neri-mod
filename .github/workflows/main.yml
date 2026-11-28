@@ -15,6 +15,26 @@ jobs:
         with:
           haxe-version: 4.3.4
 
+      # Cache das bibliotecas (evita baixar tudo de novo)
+      - name: Cache haxelib
+        uses: actions/cache@v4
+        with:
+          path: |
+            C:/haxelib
+            .haxelib
+          key: haxelib-windows-${{ hashFiles('hmm.json', 'setup/**') }}
+
+      # Cache da compilação C++ (é isso que mais economiza tempo)
+      - name: Cache compilação
+        uses: actions/cache@v4
+        with:
+          path: |
+            export/release/windows/obj
+            export/release/windows/haxe
+          key: build-windows-${{ github.sha }}
+          restore-keys: |
+            build-windows-
+
       - name: Install Haxelib
         run: |
           haxelib setup C:/haxelib

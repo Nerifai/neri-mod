@@ -39,8 +39,6 @@ class MainMenuState extends MusicBeatState
 	var charScale:Float = 0.4; // o boneco original tem 1246px de altura, então reduz pra caber na tela
 	// =========================================
 
-	var flash:FlxSprite;
-
 	static var showOutdatedWarning:Bool = true;
 	override function create()
 	{
@@ -63,12 +61,6 @@ class MainMenuState extends MusicBeatState
 		bg.scrollFactor.set();
 		add(bg);
 
-		// Piscada rosa ao confirmar (o antigo "magenta")
-		flash = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFFfd719b);
-		flash.scrollFactor.set();
-		flash.visible = false;
-		add(flash);
-
 		// Sombra do boneco
 		var shadow:FlxSprite = new FlxSprite(765, 600).makeGraphic(355, 85, FlxColor.TRANSPARENT, true);
 		FlxSpriteUtil.drawEllipse(shadow, 0, 0, 355, 85, 0xFF6E6E6E);
@@ -77,7 +69,8 @@ class MainMenuState extends MusicBeatState
 		add(shadow);
 
 		// Corda: fica ATRÁS das placas (é adicionada antes do menuItems)
-		var rope:FlxSprite = new FlxSprite(108, -125).loadGraphic(Paths.image('placas/corda'));
+		// O y controla até onde a ponta desfiada aparece embaixo da placa Credits (maior = mais pra baixo)
+		var rope:FlxSprite = new FlxSprite(108, -40).loadGraphic(Paths.image('placas/corda'));
 		rope.antialiasing = ClientPrefs.data.antialiasing;
 		rope.scrollFactor.set();
 		add(rope);
@@ -224,9 +217,6 @@ class MainMenuState extends MusicBeatState
 				FlxG.sound.play(Paths.sound('confirmMenu'));
 				selectedSomethin = true;
 				FlxG.mouse.visible = false;
-
-				if (ClientPrefs.data.flashing)
-					FlxFlicker.flicker(flash, 1.1, 0.15, false);
 
 				var item:FlxSprite = menuItems.members[curSelected];
 				var option:String = optionShit[curSelected];
