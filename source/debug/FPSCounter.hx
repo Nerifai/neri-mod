@@ -105,7 +105,7 @@ class FPSCounter extends TextField
 			var padY:Float = 4;
 
 			bgSprite.graphics.beginFill(0x000000, 0.5);
-			bgSprite.graphics.drawRoundRect(-padX, -padY, textWidth + (padX * 2), textHeight + (padY * 2), 8, 8);
+			bgSprite.graphics.drawRect(-padX, -padY, textWidth + (padX * 2), textHeight + (padY * 2));
 			bgSprite.graphics.endFill();
 		}
 	}
