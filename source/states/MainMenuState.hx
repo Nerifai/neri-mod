@@ -2,7 +2,6 @@ package states;
 
 import flixel.effects.FlxFlicker;
 import flixel.util.FlxSpriteUtil;
-import lime.app.Application;
 import states.editors.MasterEditorMenu;
 import options.OptionsState;
 
@@ -102,14 +101,6 @@ class MainMenuState extends MusicBeatState
 		char.scrollFactor.set();
 		add(char);
 
-		var psychVer:FlxText = new FlxText(12, FlxG.height - 44, 0, "Psych Engine v" + psychEngineVersion, 12);
-		psychVer.scrollFactor.set();
-		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.BLACK, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.WHITE);
-		add(psychVer);
-		var fnfVer:FlxText = new FlxText(12, FlxG.height - 24, 0, "Friday Night Funkin' v" + Application.current.meta.get('version'), 12);
-		fnfVer.scrollFactor.set();
-		fnfVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.BLACK, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.WHITE);
-		add(fnfVer);
 		changeItem();
 
 		#if ACHIEVEMENTS_ALLOWED
@@ -218,6 +209,9 @@ class MainMenuState extends MusicBeatState
 					switch (option)
 					{
 						case 'play':
+							// Sem o degradê de transição (saída daqui e entrada do Freeplay): o Freeplay faz a própria entrada
+							FlxTransitionableState.skipNextTransIn = true;
+							FlxTransitionableState.skipNextTransOut = true;
 							// Troque por "new StoryMenuState()" se o seu Play for o Story Mode
 							MusicBeatState.switchState(new FreeplayState());
 						case 'credits':

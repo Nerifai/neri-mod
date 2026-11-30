@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="moldura.png">
+	<!-- Created with Adobe Animate version 24.0.12.3 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="moldura0000" x="0" y="440" width="433" height="430" frameX="-2" frameY="-7" frameWidth="436" frameHeight="440"/>
+	<SubTexture name="moldura0001" x="0" y="0" width="436" height="440"/>
+</TextureAtlas>

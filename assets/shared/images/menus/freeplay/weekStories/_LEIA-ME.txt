@@ -1,0 +1,4 @@
+Coloque aqui as imagens das weeks, uma por week: <nome da week>.png
+O nome é o do arquivo da week (data/weeks/<nome>.json), ex.: week1.png
+Se não existir, tenta o nome da primeira música da week (ex.: songs/bopeebo -> bopeebo.png).
+Se nenhuma existir, a moldura aparece vazia.
