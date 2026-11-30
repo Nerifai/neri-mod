@@ -2,6 +2,7 @@ package states;
 
 import backend.WeekData;
 import backend.Highscore;
+import backend.HighscoreMisses;
 import backend.Song;
 
 import objects.HealthIcon;
