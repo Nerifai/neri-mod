@@ -27,8 +27,8 @@ class FPSCounter extends TextField
 	{
 		super();
 
-		this.x = x;
-		this.y = y;
+		this.x = x + 6;
+		this.y = y + 4;
 
 		currentFPS = 0;
 		selectable = false;
@@ -67,6 +67,16 @@ class FPSCounter extends TextField
 		textColor = 0xFFFFFFFF;
 		if (currentFPS < FlxG.drawFramerate * 0.5)
 			textColor = 0xFFFF0000;
+
+		graphics.clear();
+		if (visible && text.length > 0) {
+			var padX:Float = 6;
+			var padY:Float = 4;
+
+			graphics.beginFill(0x000000, 0.5);
+			graphics.drawRoundRect(-padX, -padY, textWidth + (padX * 2), textHeight + (padY * 2), 8, 8);
+			graphics.endFill();
+		}
 	}
 
 	inline function get_memoryMegas():Float
