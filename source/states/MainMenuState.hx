@@ -20,6 +20,18 @@ class MainMenuState extends MusicBeatState
 	var allowMouse:Bool = true; //Turn this off to block mouse movement in menus
 
 	var menuItems:FlxTypedGroup<FlxSprite>;
+	var logo:FlxSprite;
+	var char:FlxSprite;
+	var rope:FlxSprite;
+	var shadow:FlxSprite;
+
+	// usados pela animação de saída (posições de antes de sair)
+	var plateBaseY:Array<Float> = [];
+	var ropeY:Float = 0;
+	var logoY:Float = 0;
+	var charY:Float = 0;
+	var shadowY:Float = 0;
+	var exitAnim:{t:Float} = {t: 0.0}; // 0 -> 1 durante a saída (o tween anima este valor)
 
 	// ===== CONFIGURAÇÕES FÁCEIS DE MEXER =====
 	// Botões, de cima para baixo. O nome tem que bater com o atlas: placas/menuPlay, placas/menuOptions, placas/menuCredits
@@ -36,6 +48,12 @@ class MainMenuState extends MusicBeatState
 	var logoFps:Int = 4;   // velocidade da animação do logo (2 frames)
 	var charFps:Int = 12;  // velocidade da dança do boneco (10 frames)
 	var charScale:Float = 0.4; // o boneco original tem 1246px de altura, então reduz pra caber na tela
+
+	// Animação de saída ao confirmar uma placa (cubeInOut):
+	// placas, corda e logo sobem; boneco e sombra descem
+	var exitDuration:Float = 1.8;   // duração da saída em segundos (maior = mais lento). A troca de tela espera ela terminar
+	var upDistance:Float = 720;     // quanto placas/corda/logo sobem (px)
+	var downDistance:Float = 720;   // quanto boneco/sombra descem (px)
 	// =========================================
 
 	static var showOutdatedWarning:Bool = true;
@@ -61,7 +79,7 @@ class MainMenuState extends MusicBeatState
 		add(bg);
 
 		// Sombra do boneco
-		var shadow:FlxSprite = new FlxSprite(765, 600).makeGraphic(355, 85, FlxColor.TRANSPARENT, true);
+		shadow = new FlxSprite(765, 600).makeGraphic(355, 85, FlxColor.TRANSPARENT, true);
 		FlxSpriteUtil.drawEllipse(shadow, 0, 0, 355, 85, 0xFF6E6E6E);
 		shadow.antialiasing = ClientPrefs.data.antialiasing;
 		shadow.scrollFactor.set();
@@ -69,7 +87,7 @@ class MainMenuState extends MusicBeatState
 
 		// Corda: fica ATRÁS das placas (é adicionada antes do menuItems)
 		// O y controla até onde a ponta desfiada aparece embaixo da placa Credits (maior = mais pra baixo)
-		var rope:FlxSprite = new FlxSprite(108, -40).loadGraphic(Paths.image('placas/corda'));
+		rope = new FlxSprite(108, -40).loadGraphic(Paths.image('placas/corda'));
 		rope.antialiasing = ClientPrefs.data.antialiasing;
 		rope.scrollFactor.set();
 		add(rope);
@@ -82,7 +100,7 @@ class MainMenuState extends MusicBeatState
 			createMenuItem(option, plateCenters[num][0], plateCenters[num][1]);
 
 		// Logo
-		var logo:FlxSprite = new FlxSprite(162, 38);
+		logo = new FlxSprite(162, 38);
 		logo.frames = Paths.getSparrowAtlas('placas/menuLogo');
 		logo.animation.addByPrefix('idle', 'logo', logoFps, true);
 		logo.animation.play('idle');
@@ -91,7 +109,7 @@ class MainMenuState extends MusicBeatState
 		add(logo);
 
 		// Boneco dançando
-		var char:FlxSprite = new FlxSprite(855, 172);
+		char = new FlxSprite(855, 172);
 		char.frames = Paths.getSparrowAtlas('characters/nerifai_dancing');
 		char.animation.addByPrefix('dance', 'dance', charFps, true);
 		char.animation.play('dance');
@@ -197,47 +215,33 @@ class MainMenuState extends MusicBeatState
 
 			if (controls.ACCEPT || (FlxG.mouse.justPressed && allowMouse))
 			{
-				FlxG.sound.play(Paths.sound('confirmMenu'));
-				selectedSomethin = true;
-				FlxG.mouse.visible = false;
-
-				var item:FlxSprite = menuItems.members[curSelected];
 				var option:String = optionShit[curSelected];
-
-				FlxFlicker.flicker(item, 1, 0.06, false, false, function(flick:FlxFlicker)
+				if (option != 'play' && option != 'options' && option != 'credits')
 				{
-					switch (option)
-					{
-						case 'play':
-							// Sem o degradê de transição (saída daqui e entrada do Freeplay): o Freeplay faz a própria entrada
-							FlxTransitionableState.skipNextTransIn = true;
-							FlxTransitionableState.skipNextTransOut = true;
-							// Troque por "new StoryMenuState()" se o seu Play for o Story Mode
-							MusicBeatState.switchState(new FreeplayState());
-						case 'credits':
-							MusicBeatState.switchState(new CreditsState());
-						case 'options':
-							MusicBeatState.switchState(new OptionsState());
-							OptionsState.onPlayState = false;
-							if (PlayState.SONG != null)
-							{
-								PlayState.SONG.arrowSkin = null;
-								PlayState.SONG.splashSkin = null;
-								PlayState.stageUI = 'normal';
-							}
-						default:
-							trace('Menu Item ${option} doesn\'t do anything');
-							selectedSomethin = false;
-							item.visible = true;
-					}
-				});
-
-				for (memb in menuItems)
+					trace('Menu Item ${option} doesn\'t do anything');
+				}
+				else
 				{
-					if(memb == item)
-						continue;
+					FlxG.sound.play(Paths.sound('confirmMenu'));
+					selectedSomethin = true;
+					FlxG.mouse.visible = false;
 
-					FlxTween.tween(memb, {alpha: 0}, 0.4, {ease: FlxEase.quadOut});
+					// a placa escolhida pisca 1s e termina visível (as outras não somem)
+					FlxFlicker.flicker(menuItems.members[curSelected], 1, 0.06, true, false);
+
+					// guarda as posições de antes de sair
+					plateBaseY = [for (memb in menuItems.members) memb.y];
+					ropeY = rope.y;
+					logoY = logo.y;
+					charY = char.y;
+					shadowY = shadow.y;
+
+					// a troca de tela só acontece quando a animação de saída termina
+					FlxTween.tween(exitAnim, {t: 1}, exitDuration, {
+						ease: FlxEase.cubeInOut,
+						onUpdate: function(twn:FlxTween) applyExit(),
+						onComplete: function(twn:FlxTween) goTo(option)
+					});
 				}
 			}
 			#if desktop
@@ -251,6 +255,44 @@ class MainMenuState extends MusicBeatState
 		}
 
 		super.update(elapsed);
+	}
+
+	// Aplica o deslocamento da saída (t vai de 0 a 1 com cubeInOut)
+	function applyExit()
+	{
+		var up:Float = exitAnim.t * upDistance;
+		var down:Float = exitAnim.t * downDistance;
+		for (i in 0...menuItems.members.length)
+			menuItems.members[i].y = plateBaseY[i] - up;
+		rope.y = ropeY - up;
+		logo.y = logoY - up;
+		char.y = charY + down;
+		shadow.y = shadowY + down;
+	}
+
+	// Troca de tela de verdade (chamada quando a animação de saída termina)
+	function goTo(option:String)
+	{
+		switch (option)
+		{
+			case 'play':
+				// Sem o degradê de transição (saída daqui e entrada do Freeplay): o Freeplay faz a própria entrada
+				FlxTransitionableState.skipNextTransIn = true;
+				FlxTransitionableState.skipNextTransOut = true;
+				// Troque por "new StoryMenuState()" se o seu Play for o Story Mode
+				MusicBeatState.switchState(new FreeplayState());
+			case 'credits':
+				MusicBeatState.switchState(new CreditsState());
+			case 'options':
+				MusicBeatState.switchState(new OptionsState());
+				OptionsState.onPlayState = false;
+				if (PlayState.SONG != null)
+				{
+					PlayState.SONG.arrowSkin = null;
+					PlayState.SONG.splashSkin = null;
+					PlayState.stageUI = 'normal';
+				}
+		}
 	}
 
 	function changeItem(change:Int = 0)
