@@ -66,11 +66,18 @@ class FreeplayState extends MusicBeatState
 	var songNameSize:Int = 48;
 	var scoreSize:Int = 40;
 	var statsSize:Int = 40;
-	var statsY:Float = 630;         // y do acc (maior = mais pra baixo)
+	var statsY:Float = 612;         // y do bloco acc/misses (maior = mais pra baixo)
 
-	// A Psych só guarda score e accuracy no highscore (misses não são salvos).
-	// Deixe true só depois de salvar misses no Highscore/PlayState, senão aparece sempre "--".
-	var showMisses:Bool = false;
+	// Misses: precisa do backend/HighscoreMisses.hx e de uma linha no PlayState (veja o leia-me).
+	// Sem isso aparece sempre "--". Ponha false para esconder a linha.
+	var showMisses:Bool = true;
+
+	// Texto de comandos no canto superior esquerdo (só mostra o que serve para a week atual)
+	var showHints:Bool = true;
+	var hintSize:Int = 22;
+
+	// Saída (voltar ao menu): a moldura encolhe (reverso da entrada) e aí o menu monta de volta
+	var outroDuration:Float = 0.6;
 
 	// A barrinha de dicas de baixo ("Press SPACE to listen...") da Psych. O layout novo não tem.
 	var showTip:Bool = false;
@@ -93,6 +100,7 @@ class FreeplayState extends MusicBeatState
 	var lerpRating:Float = 0;
 	var intendedScore:Int = 0;
 	var intendedRating:Float = 0;
+	var intendedMisses:Int = -1;
 
 	// Lista original da Psych: continua criada por compatibilidade, mas nunca é desenhada
 	private var grpSongs:FlxTypedGroup<Alphabet>;
@@ -126,6 +134,8 @@ class FreeplayState extends MusicBeatState
 
 	var songNameT:FlxText;
 	var statsT:FlxText;
+	var hintT:FlxText;
+	var leaving:Bool = false;
 	var ratingStr:String = '0.00';
 	var mouseIdle:Float = 0;
 
@@ -299,6 +309,13 @@ class FreeplayState extends MusicBeatState
 		statsT.alpha = 0;
 		add(statsT);
 
+		hintT = new FlxText(20, 14, 600, "", hintSize);
+		hintT.setFormat(Paths.font("vcr.ttf"), hintSize, textColor, LEFT);
+		hintT.scrollFactor.set();
+		hintT.alpha = 0;
+		hintT.visible = showHints;
+		add(hintT);
+
 		missingTextBG = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		missingTextBG.alpha = 0.6;
 		missingTextBG.visible = false;
@@ -372,6 +389,14 @@ class FreeplayState extends MusicBeatState
 	{
 		if(WeekData.weeksList.length < 1)
 			return;
+
+		// saindo: só anima (sem aceitar input)
+		if (leaving)
+		{
+			updateTexts(elapsed);
+			super.update(elapsed);
+			return;
+		}
 
 		if (FlxG.sound.music.volume < 0.7)
 			FlxG.sound.music.volume += 0.5 * elapsed;
@@ -450,10 +475,22 @@ class FreeplayState extends MusicBeatState
 			}
 			else 
 			{
+				// reverso do menu -> freeplay: a moldura encolhe e o menu monta de volta (sem o degradê preto)
+				leaving = true;
 				persistentUpdate = false;
 				FlxG.mouse.visible = false;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
-				MusicBeatState.switchState(new MainMenuState());
+				FlxTween.cancelTweensOf(introAnim);
+				FlxTween.tween(introAnim, {v: 0}, outroDuration, {
+					ease: FlxEase.cubeIn,
+					onComplete: function(twn:FlxTween)
+					{
+						FlxTransitionableState.skipNextTransIn = true;
+						FlxTransitionableState.skipNextTransOut = true;
+						MainMenuState.fromFreeplay = true;
+						MusicBeatState.switchState(new MainMenuState());
+					}
+				});
 			}
 		}
 
@@ -640,6 +677,7 @@ class FreeplayState extends MusicBeatState
 		#if !switch
 		intendedScore = Highscore.getScore(songs[curSelected].songName, curDifficulty);
 		intendedRating = Highscore.getRating(songs[curSelected].songName, curDifficulty);
+		intendedMisses = HighscoreMisses.get(songs[curSelected].songName, curDifficulty);
 		#end
 
 		lastDifficultyName = Difficulty.getString(curDifficulty, false);
@@ -690,6 +728,20 @@ class FreeplayState extends MusicBeatState
 			FlxTween.tween(camPos, {v: target}, slideDuration, {ease: FlxEase.cubeOut});
 		}
 		if (songNameT != null) songNameT.text = songs[curSelected].songName;
+		refreshHints();
+	}
+
+	// Texto de comandos: só lista o que funciona na week atual
+	function refreshHints()
+	{
+		if (hintT == null) return;
+		var g:Int = songWeek[curSelected];
+		var lines:Array<String> = [];
+		if (wkFirst.length > 1) lines.push('ESQ / DIR : trocar week');
+		if (wkFirst[g] != wkLast[g]) lines.push('CIMA / BAIXO : trocar musica');
+		lines.push('ENTER : jogar');
+		lines.push('ESC : voltar');
+		hintT.text = lines.join('\n');
 	}
 
 	// Vai para a week indicada (o grupo, não o índice da música): seleciona a primeira música dela
@@ -758,11 +810,13 @@ class FreeplayState extends MusicBeatState
 		songNameT.alpha = s;
 		scoreText.alpha = s;
 		statsT.alpha = s;
+		hintT.alpha = s;
+		hintT.visible = showHints && !player.playingMusic;
 		statsT.visible = !player.playingMusic; // o MusicPlayer usa o canto da tela enquanto toca
 
 		var acc:String = (intendedScore > 0 || intendedRating > 0) ? ratingStr + '%' : '--';
 		var st:String = 'acc: ' + acc;
-		if (showMisses) st += '\nmisses: --';
+		if (showMisses) st += '\nmisses: ' + ((intendedScore > 0 && intendedMisses >= 0) ? Std.string(intendedMisses) : '--');
 		if (statsT.text != st) statsT.text = st;
 	}
 

@@ -33,6 +33,9 @@ class MainMenuState extends MusicBeatState
 	var shadowY:Float = 0;
 	var exitAnim:{t:Float} = {t: 0.0}; // 0 -> 1 durante a saída (o tween anima este valor)
 
+	// O Freeplay liga isto ao voltar: o menu monta de volta (reverso da saída), sem degradê
+	public static var fromFreeplay:Bool = false;
+
 	// ===== CONFIGURAÇÕES FÁCEIS DE MEXER =====
 	// Botões, de cima para baixo. O nome tem que bater com o atlas: placas/menuPlay, placas/menuOptions, placas/menuCredits
 	var optionShit:Array<String> = ['play', 'options', 'credits'];
@@ -120,6 +123,22 @@ class MainMenuState extends MusicBeatState
 		add(char);
 
 		changeItem();
+
+		// Voltando do Freeplay: começa tudo fora da tela e volta pro lugar (reverso da saída):
+		// placas, corda e logo descem; boneco e sombra sobem. Sem degradê.
+		if (fromFreeplay)
+		{
+			fromFreeplay = false;
+			captureBase();
+			exitAnim.t = 1;
+			applyExit();
+			selectedSomethin = true; // sem input até terminar
+			FlxTween.tween(exitAnim, {t: 0}, exitDuration, {
+				ease: FlxEase.cubeInOut,
+				onUpdate: function(twn:FlxTween) applyExit(),
+				onComplete: function(twn:FlxTween) { selectedSomethin = false; }
+			});
+		}
 
 		#if ACHIEVEMENTS_ALLOWED
 		// Unlocks "Freaky on a Friday Night" achievement if it's a Friday and between 18:00 PM and 23:59 PM
@@ -230,11 +249,7 @@ class MainMenuState extends MusicBeatState
 					FlxFlicker.flicker(menuItems.members[curSelected], 1, 0.06, true, false);
 
 					// guarda as posições de antes de sair
-					plateBaseY = [for (memb in menuItems.members) memb.y];
-					ropeY = rope.y;
-					logoY = logo.y;
-					charY = char.y;
-					shadowY = shadow.y;
+					captureBase();
 
 					// a troca de tela só acontece quando a animação de saída termina
 					FlxTween.tween(exitAnim, {t: 1}, exitDuration, {
@@ -255,6 +270,16 @@ class MainMenuState extends MusicBeatState
 		}
 
 		super.update(elapsed);
+	}
+
+	// Guarda as posições "normais" (de antes de sair)
+	function captureBase()
+	{
+		plateBaseY = [for (memb in menuItems.members) memb.y];
+		ropeY = rope.y;
+		logoY = logo.y;
+		charY = char.y;
+		shadowY = shadow.y;
 	}
 
 	// Aplica o deslocamento da saída (t vai de 0 a 1 com cubeInOut)
